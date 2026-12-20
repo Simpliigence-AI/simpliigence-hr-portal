@@ -25,7 +25,11 @@ export function getDeptColor(dept: string): string {
 
 export function formatDate(d: string | null): string {
   if (!d) return '—';
-  return new Date(d).toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' });
+  // A bare YYYY-MM-DD is a calendar day, not a UTC instant: new Date('2026-12-18')
+  // is midnight UTC, which renders as 17 Dec anywhere west of UTC (US users).
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d);
+  const date = m ? new Date(+m[1], +m[2] - 1, +m[3]) : new Date(d);
+  return date.toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' });
 }
 
 export function tenureYears(joinDate: string | null): string {

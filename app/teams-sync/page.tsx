@@ -14,11 +14,11 @@ export default function TeamsSyncPage() {
   const [running,  setRunning]  = useState(false);
   const [result,   setResult]   = useState<SyncResult | null>(null);
 
-  async function runSync() {
+  async function runSync(photosOnly = false) {
     setRunning(true);
     setResult(null);
     try {
-      const res  = await fetch('/api/teams-sync', { method: 'POST' });
+      const res  = await fetch(`/api/teams-sync${photosOnly ? '?photos=missing' : ''}`, { method: 'POST' });
       const data = await res.json() as SyncResult;
       setResult(data);
     } catch (e) {
@@ -56,7 +56,7 @@ export default function TeamsSyncPage() {
 
       {/* Sync button */}
       <button
-        onClick={runSync}
+        onClick={() => runSync()}
         disabled={running}
         className="flex items-center gap-2 px-6 py-3 bg-[#0078d4] hover:bg-[#106ebe] disabled:opacity-50 text-white font-medium rounded-xl transition-colors shadow-sm"
       >
@@ -77,6 +77,15 @@ export default function TeamsSyncPage() {
           </>
         )}
       </button>
+
+      <button
+        onClick={() => runSync(true)}
+        disabled={running}
+        className="mt-3 block px-4 py-2 text-sm border border-gray-300 bg-white hover:bg-gray-50 disabled:opacity-50 rounded-xl"
+      >
+        Fill missing photos only
+      </button>
+      <p className="text-xs text-gray-500 mt-1">Adds Microsoft 365 photos for people who have none. Changes nothing else.</p>
 
       {/* Results */}
       {result && (

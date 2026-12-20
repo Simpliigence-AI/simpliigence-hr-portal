@@ -23,26 +23,28 @@ export type Tab = {
   section: string;
 };
 
-/** Single source of truth for the nav. The matrix and the sidebar both read this. */
+/**
+ * Single source of truth for the nav. The matrix and the sidebar both read this.
+ *
+ * Retired 2026-12-20 (unused; pages and data kept, just off the menu):
+ * Joining Pipeline (/joining), Engagement (/engagement),
+ * Above & Beyond (/above-beyond), Weekly Checklist (/checklist).
+ */
 export const TABS: Tab[] = [
   { key: 'dashboard',      href: '/',                 label: 'Dashboard',           icon: '⊞',  section: 'Overview' },
 
   { key: 'dossier',        href: '/dossier',          label: 'HR Dossier',          icon: '👥', section: 'People' },
   { key: 'org-chart',      href: '/org-chart',        label: 'Org Chart',           icon: '🏢', section: 'People' },
-  { key: 'joining',        href: '/joining',          label: 'Joining Pipeline',    icon: '🤝', section: 'People' },
-  { key: 'engagement',     href: '/engagement',       label: 'Engagement',          icon: '💬', section: 'People' },
 
   { key: 'cockpit',        href: '/cockpit',          label: 'Cockpit',             icon: '🎯', section: 'Performance' },
   { key: 'performance',    href: '/performance',      label: 'Performance',         icon: '📊', section: 'Performance' },
   { key: 'appraisal',      href: '/appraisal',        label: 'Appraisal',           icon: '🎖️', section: 'Performance' },
   { key: 'certifications', href: '/certifications',   label: 'Certifications',      icon: '🏅', section: 'Performance' },
-  { key: 'above-beyond',   href: '/above-beyond',     label: 'Above & Beyond',      icon: '⭐', section: 'Performance' },
 
   { key: 'timesheets',     href: '/timesheets',       label: 'Timesheet Analytics', icon: '⏱️', section: 'Insights' },
   { key: 'reports',        href: '/reports',          label: 'Reports',             icon: '📉', section: 'Insights' },
   { key: 'map',            href: '/map',              label: 'World Map',           icon: '🌍', section: 'Insights' },
 
-  { key: 'checklist',      href: '/checklist',        label: 'Weekly Checklist',    icon: '✅', section: 'Operations' },
   { key: 'policy',         href: '/policy',           label: 'Policies',            icon: '📄', section: 'Operations' },
   { key: 'teams-sync',     href: '/teams-sync',       label: 'Teams Sync',          icon: '💼', section: 'Operations' },
 

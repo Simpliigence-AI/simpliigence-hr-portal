@@ -93,6 +93,8 @@ export async function POST(req: NextRequest) {
     process.env.SUPABASE_SERVICE_ROLE_KEY!, // needs service role to write storage + update rows
   );
 
+  // ?photos=missing — only fetch photos for people who have none; touch no other field.
+  const photosOnly = req.nextUrl.searchParams.get('photos') === 'missing';
   let synced = 0, photos = 0, skipped = 0;
   const log: string[] = [];
 
@@ -109,7 +111,7 @@ export async function POST(req: NextRequest) {
     // 3. Load all employees from Supabase (for matching)
     const { data: employees } = await supabase
       .from('employees')
-      .select('id, name, ms_email')
+      .select('id, name, ms_email, photo_url')
       .eq('active', true);
 
     if (!employees?.length) {
@@ -131,6 +133,7 @@ export async function POST(req: NextRequest) {
         employees.find(e => norm(e.name) === norm(msUser.displayName));
 
       if (!emp) { skipped++; continue; }
+      if (photosOnly && emp.photo_url) continue;
 
       // 5. Fetch and upload photo
       let photoUrl: string | null = null;
@@ -153,6 +156,14 @@ export async function POST(req: NextRequest) {
         }
       }
 
+      if (photosOnly) {
+        if (photoUrl) {
+          await supabase.from('employees').update({ photo_url: `${photoUrl}?v=${Date.now()}` }).eq('id', emp.id);
+          synced++;
+        }
+        continue;
+      }
+
       // 6. Update employee record
       const phone =
         msUser.mobilePhone ??
@@ -171,6 +182,10 @@ export async function POST(req: NextRequest) {
       synced++;
     }
 
+    if (photosOnly) {
+      log.push(`✅ Added ${photos} photos (people without a Microsoft 365 photo stay as initials)`);
+      return NextResponse.json({ synced, photos, skipped, log });
+    }
     log.push(`✅ Synced ${synced} employees (${photos} photos uploaded, ${skipped} M365 users had no match)`);
 
     return NextResponse.json({ synced, photos, skipped, log });

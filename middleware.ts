@@ -2,7 +2,7 @@ import { createServerClient } from '@supabase/ssr'
 import { NextResponse, type NextRequest } from 'next/server'
 
 // Paths managers are allowed to visit — everything else redirects to /performance
-const MANAGER_ALLOWED = ['/performance', '/appraisal']
+const MANAGER_ALLOWED = ['/performance', '/appraisal', '/people']
 
 // Roles restricted to the Performance page only (managers + Performance-access reviewers)
 const PERFORMANCE_ONLY_ROLES = ['manager', 'performance_reviewer']

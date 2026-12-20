@@ -16,6 +16,9 @@ const STATUS_OPTS = ['Active','Ex-Employee','Contractor','Ex-Contractor'];
 const DOC_TYPES = ['Offer Letter','Employment Contract','BGV Report','ID Proof','Visa Document','SOW','NDA','Other'];
 const MODAL_TABS = ['Profile','Documents','Targets','Above & Beyond','Certifications'] as const;
 type ModalTab = typeof MODAL_TABS[number];
+// Above & Beyond was retired from the menu (no entries ever recorded); its
+// modal tab is hidden too. The panel code stays so old data can still be read.
+const VISIBLE_MODAL_TABS = MODAL_TABS.filter(t => t !== 'Above & Beyond');
 
 interface ColDef { key: string; label: string; always?: boolean; def?: boolean; editable?: boolean; type?: string; opts?: string[] }
 const COL_DEFS: ColDef[] = [
@@ -959,6 +962,12 @@ function DossierInner() {
               </div>
 
               <div className="flex items-center gap-2 shrink-0">
+                {!editing && selected.id && (
+                  <a href={`/people/${encodeURIComponent(selected.id)}`}
+                    className="px-3 py-1.5 text-sm bg-gray-900 text-white rounded-lg hover:bg-gray-700 transition-colors whitespace-nowrap">
+                    360° view
+                  </a>
+                )}
                 {!editing && modalTab === 'Profile' && (
                   <button onClick={startEdit} className="px-3 py-1.5 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors">✏️ Edit</button>
                 )}
@@ -969,7 +978,7 @@ function DossierInner() {
             {/* Tab bar */}
             {!editing && (
               <div className="flex border-b shrink-0">
-                {MODAL_TABS.map(t => (
+                {VISIBLE_MODAL_TABS.map(t => (
                   <button key={t} onClick={() => setModalTab(t)}
                     className={cn('px-5 py-2.5 text-sm font-medium border-b-2 transition-colors',
                       modalTab === t ? 'border-blue-600 text-blue-600' : 'border-transparent text-gray-500 hover:text-gray-700')}>
