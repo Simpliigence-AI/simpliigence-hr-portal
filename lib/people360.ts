@@ -171,6 +171,15 @@ const clip = (s: unknown, n = 280) => {
   return t.length > n ? `${t.slice(0, n - 1)}…` : t;
 };
 
+/** Teams message previews arrive as HTML: strip entities like &nbsp; &amp; &#39;. */
+function decodeHtml(s: string): string {
+  const named: Record<string, string> = { nbsp: ' ', amp: '&', lt: '<', gt: '>', quot: '"', apos: "'" };
+  return s
+    .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)))
+    .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCharCode(parseInt(n, 16)))
+    .replace(/&([a-z]+);/gi, (m, n) => named[n.toLowerCase()] ?? m);
+}
+
 async function settle<T>(p: PromiseLike<T>): Promise<T | { __error: string }> {
   try { return await p; } catch (e) { return { __error: (e as Error).message }; }
 }
@@ -369,7 +378,7 @@ export async function build360(hr: SupabaseClient, viewer: Viewer, emp: Emp) {
             topic: oneOnOne ? '1:1 chat' : (c.topic || 'Group chat'),
             at: lm?.createdDateTime ?? c.lastUpdatedDateTime,
             from: oneOnOne ? null : lm?.from?.user?.displayName ?? null,
-            preview: oneOnOne ? null : clip(String(lm?.body?.content ?? '').replace(/<[^>]+>/g, ' '), 200),
+            preview: oneOnOne ? null : clip(decodeHtml(String(lm?.body?.content ?? '').replace(/<[^>]+>/g, ' ')), 200),
           };
         })
         .sort((a, b) => String(b.at).localeCompare(String(a.at)))
